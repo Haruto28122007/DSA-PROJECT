@@ -123,7 +123,7 @@ class ClinicEngine:
         return None
 
     # ---------------- REQ-3: Đổi ưu tiên hoặc hủy lượt chờ ---------
-     def is_valid_entry(self, entry):
+      def is_valid_entry(self, entry):
         record = self.patient_table.get(entry.patient_id)
 
         if record is None:
@@ -136,23 +136,6 @@ class ClinicEngine:
             return False
 
         return True
-
-    def call_next_patient(self):
-        while not self.triage_heap.is_empty():
-            entry = self.triage_heap.pop()
-
-            if not self.is_valid_entry(entry):
-                continue
-
-            record = self.patient_table.get(entry.patient_id)
-
-            record.status = "IN_EXAMINATION"
-            self._waiting_count -= 1
-
-            return record
-
-        return None
-
     def update_triage(self, patient_id, new_triage_level):
         if type(new_triage_level) is not int:
             raise ValueError("Mức độ ưu tiên phải là số nguyên.")
@@ -208,6 +191,22 @@ class ClinicEngine:
             self.compact_heap()
 
         return True
+            def compact_heap(self):
+        clean_entries = []
+
+        for rec in self.patient_table.values():
+            if rec.status == "WAITING":
+                clean_entries.append(
+                    HeapEntry(
+                        triage_level=rec.triage_level,
+                        arrival_timestamp=rec.arrival_timestamp,
+                        seq_num=self._next_seq(),
+                        patient_id=rec.patient_id,
+                        version=rec.version,
+                    )
+                )
+
+        self.triage_heap.build_heap(clean_entries)
     # ---------------- REQ-4: Lịch sử K ca khám hoàn tất ------------
     def complete_examination(
         self,
