@@ -4,7 +4,7 @@ class CustomHashTable:
     def __init__(self, initial_capacity=16):
         self._capacity = max(4, initial_capacity)
         self._size = 0
-        self._buckets = [[] for _ in range(self._capacity)]
+        self._buckets = [] for _ in range(self._capacity)
 
     def _hash(self, key):
         h = 0
