@@ -4,7 +4,7 @@ class CustomHashTable:
     def __init__(self, initial_capacity=16):
         self._capacity = max(4, initial_capacity)
         self._size = 0
-        self._buckets = [] for _ in range(self._capacity)
+        self._buckets = (() for _ in range(self._capacity))
 
     def _hash(self, key):
         h = 0
@@ -15,17 +15,17 @@ class CustomHashTable:
     def _resize(self):
         old_buckets = self._buckets
         self._capacity *= 2
-        self._buckets = [[] for _ in range(self._capacity)]
+        self._buckets = (() for _ in range(self._capacity))
         for bucket in old_buckets:
             for key, value in bucket:
-                self._buckets[self._hash(key)].append((key, value))
+                self._buckets(self._hash(key)).append((key, value))
 
     def put(self, key, value):
         key = key.strip()
         if not key:
             raise ValueError("Mã bệnh nhân không được để trống.")
 
-        bucket = self._buckets[self._hash(key)]
+        bucket = self._buckets(self._hash(key))
         for i, (stored_key, _) in enumerate(bucket):
             if stored_key == key:
                 bucket[i] = (key, value)
@@ -34,11 +34,11 @@ class CustomHashTable:
         if (self._size + 1) / self._capacity > self.LOAD_FACTOR_THRESHOLD:
             self._resize()
 
-        self._buckets[self._hash(key)].append((key, value))
+        self._buckets(self._hash(key)).append((key, value))
         self._size += 1
 
     def get(self, key):
-        for stored_key, value in self._buckets[self._hash(key)]:
+        for stored_key, value in self._buckets(self._hash(key)):
             if stored_key == key:
                 return value
         return None
@@ -53,7 +53,7 @@ if __name__ == "__main__":
     import json
     from pathlib import Path
 
-    files = ["clinic_records.json", "records_10k.json", "records_100k.json"]
+    files = ("clinic_records.json", "records_10k.json", "records_100k.json")
     folder = Path(__file__).resolve().parent / "data"
     while True:
         for i, name in enumerate(files, 1):
@@ -61,7 +61,7 @@ if __name__ == "__main__":
         choice = input("Chọn dữ liệu 1/2/3 (Enter chọn 1): ").strip() or "1"
         while choice not in ("1", "2", "3"):
             choice = input("Nhập 1, 2 hoặc 3: ").strip()
-        path = folder / files[int(choice) - 1]
+        path = folder / files(int(choice) - 1)
         try:
             with path.open(encoding="utf-8-sig") as f:
                 records = json.load(f)
@@ -84,9 +84,9 @@ if __name__ == "__main__":
             if patient is None:
                 print("Không tìm thấy hồ sơ.")
                 continue
-            print("Mã:", patient["patient_id"])
-            print("Họ tên:", patient["full_name"])
-            print("Mức ưu tiên:", patient["triage_level"])
-            print("Bác sĩ:", patient["doctor_id"])
-            print("Trạng thái:", patient["status"])
-            print("Ghi chú:", patient["diagnosis_notes"] or "Chưa có")
+            print("Mã:", patient("patient_id"))
+            print("Họ tên:", patient("full_name"))
+            print("Mức ưu tiên:", patient("triage_level"))
+            print("Bác sĩ:", patient("doctor_id"))
+            print("Trạng thái:", patient("status"))
+            print("Ghi chú:", patient("diagnosis_notes") or "Chưa có")
