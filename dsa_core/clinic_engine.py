@@ -124,7 +124,37 @@ class ClinicEngine:
         return None
 
     # ---------------- REQ-3: Đổi ưu tiên hoặc hủy lượt chờ ---------
-     def update_triage(self, patient_id, new_triage_level):
+     def is_valid_entry(self, entry):
+        record = self.patient_table.get(entry.patient_id)
+
+        if record is None:
+            return False
+
+        if record.status != "WAITING":
+            return False
+
+        if record.version != entry.version:
+            return False
+
+        return True
+
+    def call_next_patient(self):
+        while not self.triage_heap.is_empty():
+            entry = self.triage_heap.pop()
+
+            if not self.is_valid_entry(entry):
+                continue
+
+            record = self.patient_table.get(entry.patient_id)
+
+            record.status = "IN_EXAMINATION"
+            self._waiting_count -= 1
+
+            return record
+
+        return None
+
+    def update_triage(self, patient_id, new_triage_level):
         if type(new_triage_level) is not int:
             raise ValueError("Mức độ ưu tiên phải là số nguyên.")
 
