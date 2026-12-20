@@ -32,7 +32,6 @@ class TestClinicEngine(unittest.TestCase):
         self.assertEqual(self.engine.call_next_patient().patient_id, "BN001")
 
     def test_same_priority(self):
-        # Nạp người đến sau trước để kiểm tra heap có xét giờ đến.
         self.add("BN001", 2, 810)
         self.add("BN002", 2, 800)
         self.assertEqual(self.engine.call_next_patient().patient_id, "BN002")
