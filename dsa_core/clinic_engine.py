@@ -124,62 +124,61 @@ class ClinicEngine:
         return None
 
     # ---------------- REQ-3: Đổi ưu tiên hoặc hủy lượt chờ ---------
-    def update_triage(self, patient_id: str, new_triage_level: int) -> bool:
-        """
-        Cập nhật mức độ ưu tiên cho bệnh nhân đang chờ.
-        Tăng version trong Hash Table và đẩy bản ghi mới vào Min-Heap (giữ arrival_timestamp gốc).
-        """
-        if not (1 <= new_triage_level <= 5):
-            raise ValueError("Mức độ ưu tiên (triage_level) phải từ 1 đến 5.")
+     def update_triage(self, patient_id, new_triage_level):
+        if type(new_triage_level) is not int:
+            raise ValueError("Mức độ ưu tiên phải là số nguyên.")
+
+        if new_triage_level < 1 or new_triage_level > 5:
+            raise ValueError("Mức độ ưu tiên phải từ 1 đến 5.")
+
         record = self.get_patient(patient_id)
-        if record is None or record.status != "WAITING":
+
+        if record is None:
             return False
 
-        record.triage_level = new_triage_level
-        record.version += 1
-        self.triage_heap.push(
-            HeapEntry(
-                triage_level=record.triage_level,
-                arrival_timestamp=record.arrival_timestamp,
-                seq_num=self._next_seq(),
-                patient_id=record.patient_id,
-                version=record.version,
-            )
+        if record.status != "WAITING":
+            return False
+
+        if record.triage_level == new_triage_level:
+            return True
+
+        new_version = record.version + 1
+
+        new_entry = HeapEntry(
+            triage_level=new_triage_level,
+            arrival_timestamp=record.arrival_timestamp,
+            seq_num=self._next_seq(),
+            patient_id=record.patient_id,
+            version=new_version
         )
-        # Tự động dọn rác nếu Heap phình to gấp 3 lần số bệnh nhân thực sự đang chờ
+
+        self.triage_heap.push(new_entry)
+
+        record.triage_level = new_triage_level
+        record.version = new_version
+
         if len(self.triage_heap) > max(32, self._waiting_count * 3):
             self.compact_heap()
+
         return True
 
-    def cancel_patient(self, patient_id: str) -> bool:
-        """Hủy lượt chờ của bệnh nhân (Lazy Deletion qua version & status)."""
+    def cancel_patient(self, patient_id):
         record = self.get_patient(patient_id)
-        if record is None or record.status != "WAITING":
+
+        if record is None:
+            return False
+
+        if record.status != "WAITING":
             return False
 
         record.status = "CANCELLED"
         record.version += 1
         self._waiting_count -= 1
+
         if len(self.triage_heap) > max(32, self._waiting_count * 3):
             self.compact_heap()
+
         return True
-
-    def compact_heap(self) -> None:
-        """Tái xây dựng Min-Heap sạch trong O(N) khi tỷ lệ mục lỗi thời quá cao."""
-        clean_entries = []
-        for rec in self.patient_table.values():
-            if rec.status == "WAITING":
-                clean_entries.append(
-                    HeapEntry(
-                        triage_level=rec.triage_level,
-                        arrival_timestamp=rec.arrival_timestamp,
-                        seq_num=self._next_seq(),
-                        patient_id=rec.patient_id,
-                        version=rec.version,
-                    )
-                )
-        self.triage_heap.build_heap(clean_entries)
-
     # ---------------- REQ-4: Lịch sử K ca khám hoàn tất ------------
     def complete_examination(
         self,
