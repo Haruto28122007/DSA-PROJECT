@@ -59,7 +59,7 @@ class ClinicEngine:
         for rec in completed_list:
             self.history_buffer.append(rec)
 
-    def add_patient(
+  def add_patient(
         self,
         patient_id: str,
         full_name: str,
@@ -67,9 +67,8 @@ class ClinicEngine:
         arrival_timestamp: int = None,
         doctor_id: str = "DOC_GENERAL",
         diagnosis_notes: str = "",
-    ) -> PatientRecord:
-        """Tiếp nhận bệnh nhân mới vào phòng khám."""
-        patient_id = patient_id.strip()
+    )->PatientRecord:
+        patient_id = self._normalize_patient_id(patient_id)
         if not patient_id:
             raise ValueError("Mã bệnh nhân (patient_id) không được để trống.")
         if not full_name or not full_name.strip():
@@ -78,10 +77,8 @@ class ClinicEngine:
             raise ValueError("Mức độ ưu tiên (triage_level) phải từ 1 đến 5.")
         if self.patient_table.contains(patient_id):
             raise ValueError(f"Trùng mã bệnh nhân: '{patient_id}' đã tồn tại.")
-
         if arrival_timestamp is None:
             arrival_timestamp = int(time.time() * 1000)
-
         record = PatientRecord(
             patient_id=patient_id,
             full_name=full_name.strip(),
@@ -107,11 +104,13 @@ class ClinicEngine:
         return record
 
     # ---------------- MC1: Tra cứu chính xác theo ID ----------------
-    def get_patient(self, patient_id: str):
-        if not patient_id:
+    def _normalize_patient_id(patient_id: str) -> str:
+        return patient_id.strip() if isinstance(patient_id, str) else ""
+    def get_patient(self, patient_id: str) -> Optional[PatientRecord]:
+        key = self._normalize_patient_id(patient_id)
+        if not key:
             return None
-        return self.patient_table.get(patient_id.strip())
-
+        return self.patient_table.get(key)
     # ---------------- MC2: Gọi bệnh nhân ưu tiên cao nhất -----------
     def call_next_patient(self):
         while self.triage_heap.is_empty()==False:
