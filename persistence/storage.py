@@ -26,7 +26,7 @@ class FilePersistence:
     }
 
     def __init__(self, filepath: str = "data/clinic_records.json"):
-        self.filepath = filepath
+        self.filepath = os.fspath(filepath)
 
     def load_all(self) -> list:
 
@@ -70,7 +70,15 @@ class FilePersistence:
 
         if not isinstance(raw_list, list):
             raise ValueError(f"File JSON phải chứa một mảng danh sách bản ghi: {self.filepath}")
-        return [PatientRecord.from_dict(item) for item in raw_list]
+        records = []
+        for index, item in enumerate(raw_list, start=1):
+            try:
+                if not isinstance(item, dict):
+                    raise ValueError("Cần một đối tượng JSON.")
+                records.append(PatientRecord.from_dict(item))
+            except (TypeError, ValueError, KeyError) as exc:
+                raise ValueError(f"Bản ghi JSON thứ {index} không hợp lệ: {exc}") from exc
+        return records
 
     def save_all(self, records: list) -> None:
         """Ghi toàn bộ bản ghi từ tầng DSA Core xuống file JSON hoặc CSV."""
