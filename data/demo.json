@@ -1,0 +1,68 @@
+[
+  {
+    "patient_id": "BN001",
+    "full_name": "Nguyễn Văn An",
+    "triage_level": 3,
+    "arrival_timestamp": 1700000001000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  },
+  {
+    "patient_id": "BN002",
+    "full_name": "Nguyễn Văn An",
+    "triage_level": 1,
+    "arrival_timestamp": 1700000002000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  },
+  {
+    "patient_id": "BN003",
+    "full_name": "Nguyễn Thị Hoa",
+    "triage_level": 2,
+    "arrival_timestamp": 1700000003000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  },
+  {
+    "patient_id": "BN004",
+    "full_name": "Trần Minh Anh",
+    "triage_level": 4,
+    "arrival_timestamp": 1700000004000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  },
+  {
+    "patient_id": "BN005",
+    "full_name": "Võ Thanh Bình",
+    "triage_level": 5,
+    "arrival_timestamp": 1700000005000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  },
+  {
+    "patient_id": "BN006",
+    "full_name": "Lê Minh Châu",
+    "triage_level": 2,
+    "arrival_timestamp": 1700000006000,
+    "doctor_id": "DOC_01",
+    "status": "WAITING",
+    "diagnosis_notes": "",
+    "completed_timestamp": 0,
+    "version": 1
+  }
+]
