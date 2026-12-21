@@ -82,7 +82,13 @@ def run_cli():
 
             elif choice == "8":
                 prefix = input("  Nhập tiền tố họ tên cần tìm: ").strip()
-                matches = engine.search_by_name_prefix(prefix, limit=15)
+                if not prefix:
+                    print("Hãy nhập phần đầu họ tên.")
+                    continue
+                matches = engine.search_by_name_prefix(prefix)
+                if not matches:
+                    print("Không tìm thấy bệnh nhân phù hợp.")
+                    continue
                 print(f"  -> Tìm thấy {len(matches)} hồ sơ khớp tiền tố '{prefix}':")
                 for item in matches:
                     print_record(item)

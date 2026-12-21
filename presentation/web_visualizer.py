@@ -7,15 +7,7 @@ from persistence.storage import FilePersistence
 STORAGE = FilePersistence("data/clinic_records.json")
 ENGINE = ClinicEngine()
 
-# Nạp dữ liệu từ Persistence nếu có; ngược lại tạo sẵn dữ liệu mẫu để demo trực quan
-_loaded = STORAGE.load_all()
-if _loaded:
-    ENGINE.bulk_load(_loaded)
-else:
-    ENGINE.add_patient("BN001", "Lê Hồng Bảo Ân", 3, arrival_timestamp=1001, diagnosis_notes="Sốt nhẹ")
-    ENGINE.add_patient("BN002", "Phùng Quang Thanh", 1, arrival_timestamp=1005, diagnosis_notes="Đau ngực cấp")
-    ENGINE.add_patient("BN003", "Phạm Tấn Dũng", 3, arrival_timestamp=1002, diagnosis_notes="Đau họng")
-    ENGINE.add_patient("BN004", "Võ Lê Duy", 2, arrival_timestamp=1008, diagnosis_notes="Gãy tay")
+ENGINE.bulk_load(STORAGE.load_all())
 
 
 class VisualizerHandler(BaseHTTPRequestHandler):
@@ -29,8 +21,7 @@ class VisualizerHandler(BaseHTTPRequestHandler):
         heap_items = ENGINE.triage_heap.raw_entries()
         heap_rows = ""
         for idx, entry in enumerate(heap_items):
-            rec = ENGINE.get_patient(entry.patient_id)
-            is_stale = (rec is None or rec.status != "WAITING" or rec.version != entry.version)
+            is_stale = not ENGINE.is_valid_entry(entry)
             badge = (
                 "<span style='color:#dc2626;font-weight:bold'>STALE (Rác Lazy Deletion)</span>"
                 if is_stale
@@ -180,7 +171,7 @@ Kích thước mảng Heap: {stats['heap_physical_size']} | Bản ghi Stale tron
                 )
             elif action == "update":
                 ok = ENGINE.update_triage(data["pid"][0], int(data["triage"][0]))
-                msg = "Đã cập nhật mức ưu tiên (tăng version + push entry mới)." if ok else "Không thể cập nhật."
+                msg = "Đã ghi nhận mức ưu tiên." if ok else "Không thể cập nhật."
             elif action == "cancel":
                 ok = ENGINE.cancel_patient(data["pid"][0])
                 msg = "Đã hủy lượt chờ (Lazy Deletion)." if ok else "Không thể hủy."
@@ -193,11 +184,13 @@ Kích thước mảng Heap: {stats['heap_physical_size']} | Bản ghi Stale tron
                 msg = f"Đang hiển thị tối đa {recent_k} ca khám hoàn tất gần nhất."
             elif action == "prefix":
                 prefix = data.get("prefix", [""])[0]
-                matches = ENGINE.search_by_name_prefix(prefix, limit=20)
+                if not prefix.strip():
+                    raise ValueError("Hãy nhập phần đầu họ tên.")
+                matches = ENGINE.search_by_name_prefix(prefix)
                 search_result = (
                     "\n".join(f"{r.patient_id} | {r.full_name} | {r.status}" for r in matches)
                     if matches
-                    else f"Không có hồ sơ nào bắt đầu bằng '{prefix}'."
+                    else "Không có hồ sơ nào bắt đầu bằng '{prefix}'."
                 )
                 msg = f"Tìm thấy {len(matches)} hồ sơ khớp tiền tố '{prefix}'."
             elif action == "save":
