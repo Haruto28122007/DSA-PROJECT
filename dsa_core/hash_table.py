@@ -3,6 +3,7 @@ class CustomHashTable:
     def __init__(self, initial_capacity=16):
         self._capacity = max(4, initial_capacity)
         self._size = 0
+        self._keys = [] 
         self._buckets = [[] for _ in range(self._capacity)]
 
     def _hash(self, key):
@@ -33,58 +34,27 @@ class CustomHashTable:
             self._resize()
 
         self._buckets[self._hash(key)].append((key, value))
+        self._keys.append(key)
         self._size += 1
 
     def get(self, key):
+        key = key.strip()
         for stored_key, value in self._buckets[self._hash(key)]:
             if stored_key == key:
                 return value
         return None
 
+    def contains(self, key):
+        key = key.strip()
+        return any(stored == key for stored, _ in self._buckets[self._hash(key)])
+
+    def values(self):
+        return [self.get(key) for key in self._keys]
+
+    def __len__(self):
+        return self._size
+
     def get_patient(self, patient_id):
         if not patient_id:
             return None
         return self.get(patient_id.strip())
-
-
-if __name__ == "__main__":
-    import json
-    from pathlib import Path
-
-    files = ["clinic_records.json", "records_10k.json", "records_100k.json"]
-    folder = Path(__file__).resolve().parent / "data"
-    while True:
-        for i, name in enumerate(files, 1):
-            print(f"{i}. {name}")
-        choice = input("Chọn dữ liệu 1/2/3 (Enter chọn 1): ").strip() or "1"
-        while choice not in ("1", "2", "3"):
-            choice = input("Nhập 1, 2 hoặc 3: ").strip()
-        path = folder / files[int(choice) - 1]
-        try:
-            with path.open(encoding="utf-8-sig") as f:
-                records = json.load(f)
-        except (OSError, ValueError) as error:
-            raise SystemExit(f"Không đọc được {path}. Hãy giải nén cả thư mục data. {error}")
-
-        table = CustomHashTable()
-        for record in records:
-            table.put(record["patient_id"], record)
-
-        print(f"Đã nạp {table._size} hồ sơ từ {path.name}.")
-        print("Mã ví dụ:", ", ".join(r["patient_id"] for r in records[:4]))
-        while True:
-            code = input("Nhập mã bệnh nhân (0 để chọn lại dữ liệu, Enter để thoát): ").strip()
-            if not code:
-                raise SystemExit
-            if code == "0":
-                break
-            patient = table.get_patient(code)
-            if patient is None:
-                print("Không tìm thấy hồ sơ.")
-                continue
-            print("Mã:", patient["patient_id"])
-            print("Họ tên:", patient["full_name"])
-            print("Mức ưu tiên:", patient["triage_level"])
-            print("Bác sĩ:", patient["doctor_id"])
-            print("Trạng thái:", patient["status"])
-            print("Ghi chú:", patient["diagnosis_notes"] or "Chưa có")
