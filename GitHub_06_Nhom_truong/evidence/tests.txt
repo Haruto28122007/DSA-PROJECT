@@ -1,0 +1,45 @@
+test_cancel_twice (test_clinic.TestClinicEngine.test_cancel_twice) ... ok
+test_duplicate_patient_id (test_clinic.TestClinicEngine.test_duplicate_patient_id) ... ok
+test_empty_queue (test_clinic.TestClinicEngine.test_empty_queue) ... ok
+test_history_out_of_order (test_clinic.TestClinicEngine.test_history_out_of_order) ... ok
+test_invalid_triage (test_clinic.TestClinicEngine.test_invalid_triage) ... ok
+test_normalize (test_clinic.TestClinicEngine.test_normalize) ... ok
+test_patient_not_found (test_clinic.TestClinicEngine.test_patient_not_found) ... ok
+test_priority_order (test_clinic.TestClinicEngine.test_priority_order) ... ok
+test_promote (test_clinic.TestClinicEngine.test_promote) ... ok
+test_reload (test_clinic.TestClinicEngine.test_reload) ... ok
+test_same_priority (test_clinic.TestClinicEngine.test_same_priority) ... ok
+test_save_reload_tie (test_clinic.TestClinicEngine.test_save_reload_tie) ... ok
+test_stale_entry (test_clinic.TestClinicEngine.test_stale_entry) ... ok
+test_tie_update_and_compact (test_clinic.TestClinicEngine.test_tie_update_and_compact) ... ok
+test_update_no_change (test_clinic.TestClinicEngine.test_update_no_change) ... ok
+test_compact (test_duy.TestIntegration.test_compact) ... ok
+test_lazy_history (test_duy.TestIntegration.test_lazy_history) ... ok
+test_reload (test_duy.TestIntegration.test_reload) ... ok
+test_seed (test_duy.TestIntegration.test_seed) ... ok
+test_tie (test_duy.TestIntegration.test_tie) ... ok
+test_against_scan (test_duy.TestTrie.test_against_scan) ... ok
+test_empty (test_duy.TestTrie.test_empty) ... ok
+test_limit_and_copy (test_duy.TestTrie.test_limit_and_copy) ... ok
+test_shared_prefix (test_duy.TestTrie.test_shared_prefix) ... ok
+test_unicode (test_duy.TestTrie.test_unicode) ... ok
+test_json_and_csv_roundtrip_vietnamese (test_hai_components.TestHaiFilePersistence.test_json_and_csv_roundtrip_vietnamese) ... ok
+test_malformed_json_and_csv_missing_columns (test_hai_components.TestHaiFilePersistence.test_malformed_json_and_csv_missing_columns) ... ok
+test_missing_and_empty_files (test_hai_components.TestHaiFilePersistence.test_missing_and_empty_files) ... ok
+test_empty_and_non_positive_k (test_hai_components.TestHaiRecentHistoryBuffer.test_empty_and_non_positive_k) ... ok
+test_invalid_inputs_raise_errors (test_hai_components.TestHaiRecentHistoryBuffer.test_invalid_inputs_raise_errors) ... ok
+test_order_and_immutability (test_hai_components.TestHaiRecentHistoryBuffer.test_order_and_immutability) ... ok
+test_scale_10000_records (test_hai_components.TestHaiRecentHistoryBuffer.test_scale_10000_records) ... ok
+test_cli (test_interfaces.Interfaces.test_cli) ... ok
+test_web (test_interfaces.Interfaces.test_web) ... ok
+test_all_matches (test_regression.Regression.test_all_matches) ... ok
+test_hash_collision_resize (test_regression.Regression.test_hash_collision_resize) ... ok
+test_heap_empty_single (test_regression.Regression.test_heap_empty_single) ... ok
+test_heap_order (test_regression.Regression.test_heap_order) ... ok
+test_json_bad_record_index (test_regression.Regression.test_json_bad_record_index) ... ok
+test_mixed_queue_against_reference (test_regression.Regression.test_mixed_queue_against_reference) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 0.769s
+
+OK
