@@ -1,4 +1,3 @@
-"""REQ-5. Mỗi nút lưu các mã có cùng tiền tố theo thứ tự chèn."""
 from unicodedata import normalize
 
 
