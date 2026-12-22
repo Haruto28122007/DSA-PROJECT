@@ -1,4 +1,3 @@
-"""Dữ liệu mô phỏng, không dùng hồ sơ thật."""
 from random import Random
 from dsa_core.models import PatientRecord
 from persistence.storage import FilePersistence
