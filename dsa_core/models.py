@@ -2,6 +2,9 @@ from dataclasses import asdict, dataclass
 
 VALID_STATUSES = ("WAITING", "IN_EXAMINATION", "COMPLETED", "CANCELLED")
 
+def normalize_patient_id(patient_id):
+    return patient_id.strip().upper() if isinstance(patient_id, str) else ""
+
 
 @dataclass
 class PatientRecord:
@@ -20,7 +23,7 @@ class PatientRecord:
             raise ValueError("Mã, tên, bác sĩ và ghi chú phải là chuỗi.")
         if any(type(v) is not int for v in (self.triage_level, self.version, self.arrival_timestamp, self.completed_timestamp)) or self.version < 1:
             raise ValueError("Mức, phiên bản và thời điểm phải là số nguyên hợp lệ.")
-        self.patient_id = self.patient_id.strip()
+        self.patient_id = normalize_patient_id(self.patient_id)
         self.full_name = self.full_name.strip()
         if not self.patient_id or not self.full_name:
             raise ValueError("Thiếu mã hoặc tên.")
