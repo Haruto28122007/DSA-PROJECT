@@ -22,7 +22,7 @@ class CustomTrie:
 
     def insert(self, full_name: str, patient_id: str) -> None:
         name = normalized_name(full_name)
-        # [MÃ IN HOA | Duy] Tránh lưu hai mã chỉ khác hoa/thường tại cùng nút.
+        # [MÃ IN HOA] Tránh lưu hai mã chỉ khác hoa/thường tại cùng nút.
         pid = normalize_patient_id(patient_id)
         if not name or not pid:
             raise ValueError("Tên và mã bệnh nhân phải khác rỗng.")
