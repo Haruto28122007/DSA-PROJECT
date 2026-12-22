@@ -39,6 +39,7 @@ class TestClinicEngine(unittest.TestCase):
     # REQ-3
     def test_invalid_triage(self):
         patient = self.add()
+        # [D9 | Thanh] Hoàn thiện ca mức sai. Các test bên dưới bổ sung cho tích hợp.
         for level in (0, 6, -1, True, 2.5, "2", None):
             with self.subTest(level=level):
                 with self.assertRaises(ValueError):
@@ -49,7 +50,14 @@ class TestClinicEngine(unittest.TestCase):
         self.assertEqual(self.engine.stats()["total_records"], 1)
 
     def test_normalize(self):
-        rec = self.add("  A ")
+        # [MÃ IN HOA] Kiểm tra từ tiếp nhận đến tìm kiếm, đổi mức và hủy.
+        rec = self.add("  a ")
+        self.assertEqual(rec.patient_id, "A")
+        self.assertIs(self.engine.get_patient("a"), rec)
+        with self.assertRaisesRegex(ValueError, "Trùng mã"):
+            self.add("A")
+        self.assertTrue(self.engine.update_triage("a", 3))
+        self.assertEqual(self.engine.search_by_name_prefix("nguyễn"), [rec])
         self.assertIs(self.engine.get_patient(" A "), rec)
         for code, name in [("", "An"), (None, "An"), ("B", "  ")]:
             with self.assertRaises(ValueError):
@@ -58,7 +66,7 @@ class TestClinicEngine(unittest.TestCase):
 
     def test_cancel_twice(self):
         rec = self.add("A")
-        self.assertTrue(self.engine.cancel_patient("A"))
+        self.assertTrue(self.engine.cancel_patient("a"))
         self.assertFalse(self.engine.cancel_patient("A"))
         self.assertFalse(self.engine.update_triage("A", 3))
         self.assertFalse(self.engine.complete_examination("A"))

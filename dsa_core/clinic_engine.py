@@ -1,7 +1,8 @@
+"""Điều phối các thao tác trên hồ sơ trong RAM."""
 import time
 from typing import Optional
 
-from dsa_core.models import PatientRecord
+from dsa_core.models import PatientRecord, normalize_patient_id
 from dsa_core.hash_table import CustomHashTable
 from dsa_core.min_heap import CustomMinHeap, HeapEntry
 from dsa_core.trie import CustomTrie
@@ -12,13 +13,14 @@ class ClinicEngine:
     def __init__(self, initial_capacity: int = 16):
         self._reset(initial_capacity)
 
+    # [D9 | Thanh] Khởi tạo lại chỉ mục, bộ đếm và thứ tự tiếp nhận khi nạp dữ liệu.
     def _reset(self, capacity):
         self.patient_table = CustomHashTable(initial_capacity=capacity)
         self.triage_heap = CustomMinHeap()
         self.name_trie = CustomTrie()
         self.history_buffer = RecentHistoryBuffer()
         self._waiting_count = 0
-        self._arrival_order = {} 
+        self._arrival_order = {}  # ID -> thứ tự tiếp nhận, cố định cả khi đổi mức.
 
     @property
     def waiting_count(self):
@@ -26,13 +28,15 @@ class ClinicEngine:
 
     @staticmethod
     def _normalize_patient_id(patient_id):
-        return patient_id.strip().upper() if isinstance(patient_id, str) else ""  # code mới thêm .upper để full in hoa tránh BN001 với bn001
+        # [MÃ IN HOA] Thêm, tra cứu, đổi mức, hủy và hoàn tất dùng chung một mã.
+        return normalize_patient_id(patient_id)
 
     @staticmethod
     def _check_level(level):
         if type(level) is not int or not 1 <= level <= 5:
             raise ValueError("Mức ưu tiên phải là số nguyên từ 1 đến 5.")
 
+    # [D9 | Thanh] Đồng bộ bảng băm, Trie, số thứ tự và bộ đếm chờ.
     def _index_record(self, rec):
         self.patient_table.put(rec.patient_id, rec)
         self.name_trie.insert(rec.full_name, rec.patient_id)
@@ -40,6 +44,7 @@ class ClinicEngine:
         if rec.status == "WAITING":
             self._waiting_count += 1
 
+    # [D9 | Thanh, Dũng] Dùng lại số tiếp nhận gốc khi đổi mức ưu tiên.
     def _entry(self, rec):
         return HeapEntry(
             triage_level=rec.triage_level,
@@ -49,12 +54,13 @@ class ClinicEngine:
             version=rec.version,
         )
 
+    # [D9 | Thanh] Nạp lại từ đầu, bỏ mã lặp, dựng heap và lịch sử theo trạng thái.
     def bulk_load(self, records: list) -> None:
+        """Giữ hồ sơ đầu tiên khi trùng mã. Nếu trùng giờ, ưu tiên thứ tự trong tệp."""
         self._reset(max(16, len(records) * 2))
         waiting, completed = [], []
         for rec in records:
-            rec.patient_id = self._normalize_patient_id(rec.patient_id) # code mới thêm vào dòng này, tự tìm hiểu
-            if not rec.patient_id or self.patient_table.contains(rec.patient_id):
+            if self.patient_table.contains(rec.patient_id):
                 continue
             self._check_level(rec.triage_level)
             self._index_record(rec)
@@ -66,53 +72,38 @@ class ClinicEngine:
         self._rebuild_history(completed)
 
     def add_patient(
-        self,
-        patient_id: str,
-        full_name: str,
-        triage_level: int,
-        arrival_timestamp: Optional[int] = None,
-        doctor_id: str = "DOC_GENERAL",
-        diagnosis_notes: str = ""
+        self, patient_id: str, full_name: str, triage_level: int,
+        arrival_timestamp: Optional[int] = None, doctor_id: str = "DOC_GENERAL",
+        diagnosis_notes: str = "",
     ) -> PatientRecord:
+        # [MÃ IN HOA | Ân, Thanh] Đổi mã trước khi kiểm tra trùng và lập chỉ mục.
         patient_id = self._normalize_patient_id(patient_id)
-        if not patient_id:
-            raise ValueError("Mã bệnh nhân không được để trống.")
-        if not isinstance(full_name, str):
-            raise ValueError("Họ tên phải là chuỗi ký tự.")
-        full_name = full_name.strip()
-        if not full_name:
-            raise ValueError("Họ tên bệnh nhân không được để trống.")
+        if not patient_id or not isinstance(full_name, str) or not full_name.strip():
+            raise ValueError("Mã và họ tên bệnh nhân không được để trống.")
         self._check_level(triage_level)
         if self.patient_table.contains(patient_id):
-            raise ValueError("Trùng mã bệnh nhân: " + patient_id)
+            raise ValueError(f"Trùng mã bệnh nhân: {patient_id}")
         if arrival_timestamp is None:
             arrival_timestamp = int(time.time() * 1000)
         if type(arrival_timestamp) is not int:
             raise ValueError("Thời điểm đến phải là số nguyên.")
-
-        patient = PatientRecord(
-            patient_id=patient_id,
-            full_name=full_name,
-            triage_level=triage_level,
-            arrival_timestamp=arrival_timestamp,
-            doctor_id=doctor_id,
-            status="WAITING",
-            diagnosis_notes=diagnosis_notes,
-            version=1
+        rec = PatientRecord(
+            patient_id=patient_id, full_name=full_name.strip(),
+            triage_level=triage_level, arrival_timestamp=arrival_timestamp,
+            doctor_id=doctor_id, status="WAITING",
+            diagnosis_notes=diagnosis_notes, version=1,
         )
-        self._index_record(patient)
-        entry = self._entry(patient)
-        self.triage_heap.push(entry)
-        return patient
+        self._index_record(rec)
+        self.triage_heap.push(self._entry(rec))
+        return rec
 
-    # MC1 Tìm kiếm bệnh nhân theo mã bằng bảng băm
+    # MC1
     def get_patient(self, patient_id: str) -> Optional[PatientRecord]:
-        patient_id = self._normalize_patient_id(patient_id)
-        if not patient_id:
-            return None
-        patient = self.patient_table.get(patient_id)
-        return patient
+        key = self._normalize_patient_id(patient_id)
+        return self.patient_table.get(key) if key else None
+
     # MC2 và REQ-3 dùng chung điều kiện loại bản ghi cũ.
+    # [D9 | Thanh, Dũng] Bỏ các mục có trạng thái hoặc phiên bản đã cũ.
     def _valid_record(self, entry):
         if entry is None:
             return None
@@ -133,6 +124,7 @@ class ClinicEngine:
                 return rec
         return None
 
+    # [D9 | Thanh] Chỉ thêm mục heap khi mức thực sự thay đổi.
     def update_triage(self, patient_id, new_triage_level):
         self._check_level(new_triage_level)
         rec = self.get_patient(patient_id)
@@ -145,6 +137,7 @@ class ClinicEngine:
             self._compact_if_needed()
         return True
 
+    # [D9 | Thanh] Chỉ giảm bộ đếm một lần cho ca còn chờ.
     def cancel_patient(self, patient_id):
         rec = self.get_patient(patient_id)
         if rec is None or rec.status != "WAITING":
@@ -155,15 +148,18 @@ class ClinicEngine:
         self._compact_if_needed()
         return True
 
+    # [D9 | Thanh] Dọn heap khi số mục cũ tích lũy nhiều.
     def _compact_if_needed(self):
         if len(self.triage_heap) > max(32, self._waiting_count * 3):
             self.compact_heap()
 
     def compact_heap(self):
+        """Lọc các mục lỗi thời rồi dựng lại heap, giữ nguyên số tiếp nhận."""
         entries = [e for e in self.triage_heap.raw_entries() if self.is_valid_entry(e)]
         self.triage_heap.build_heap(entries)
 
     # REQ-4
+    # [D9 | Thanh, Hải] Khôi phục đúng thứ tự khi nạp tệp hoặc nhập thời điểm ngược.
     def _rebuild_history(self, records):
         self.history_buffer = RecentHistoryBuffer()
         for rec in sorted(records, key=lambda r: r.completed_timestamp):
@@ -188,7 +184,7 @@ class ClinicEngine:
         self._compact_if_needed()
         recent = self.history_buffer.get_recent(1)
         if recent and completed_timestamp < recent[0].completed_timestamp:
-            # Sắp lại tiếp nhận ca.
+            # Chỉ sắp lại khi tiếp nhận ca hoàn tất muộn hơn thứ tự thời gian.
             self._rebuild_history([r for r in self.patient_table.values()
                                    if r.status == "COMPLETED"])
         else:
@@ -198,8 +194,10 @@ class ClinicEngine:
     def get_recent_completed(self, k: int) -> list:
         return self.history_buffer.get_recent(k)
 
-   #REQ-5
+    # ---------------- REQ-5: Tìm kiếm theo tiền tố họ tên ----------
+    # [D9 | Duy, Hải] Khi không truyền limit, trả đủ kết quả cho Web và CLI.
     def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list:
+        """Tìm danh sách hồ sơ bệnh nhân có họ tên bắt đầu bằng prefix."""
         if limit is None:
             limit = len(self.patient_table)
         matched_ids = self.name_trie.search_prefix(prefix, limit=limit)
@@ -210,9 +208,12 @@ class ClinicEngine:
                 results.append(rec)
         return results
 
-    #Benchmark 
+    # ---------------- Phương pháp Naive đối chứng Benchmark (D5) ---
     @staticmethod
     def naive_find_by_id(records_list: list, patient_id: str):
+        """Quét tuyến tính O(N) để tìm theo ID (dùng đối chứng MC1)."""
+        # [MÃ IN HOA] Đối chứng MC1 cũng chuẩn hóa truy vấn, chỉ một lần trước vòng lặp.
+        patient_id = normalize_patient_id(patient_id)
         for rec in records_list:
             if rec.patient_id == patient_id:
                 return rec
@@ -220,6 +221,7 @@ class ClinicEngine:
 
     @staticmethod
     def naive_find_next_waiting(records_list: list):
+        """Quét tuyến tính O(N) để tìm bệnh nhân chờ ưu tiên cao nhất (dùng đối chứng MC2)."""
         best = None
         for rec in records_list:
             if rec.status == "WAITING":
