@@ -81,7 +81,7 @@ class FilePersistence:
         return records
 
     def save_all(self, records: list) -> None:
-        """Ghi toàn bộ bản ghi từ tầng DSA Core xuống file JSON hoặc CSV."""
+ 
         folder = os.path.dirname(self.filepath)
         if folder:
             os.makedirs(folder, exist_ok=True)
