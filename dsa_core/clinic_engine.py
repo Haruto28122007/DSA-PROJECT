@@ -26,7 +26,7 @@ class ClinicEngine:
 
     @staticmethod
     def _normalize_patient_id(patient_id):
-        return patient_id.strip() if isinstance(patient_id, str) else ""
+        return patient_id.strip().upper() if isinstance(patient_id, str) else ""  # code mới thêm .upper để full in hoa tránh BN001 với bn001
 
     @staticmethod
     def _check_level(level):
@@ -53,6 +53,7 @@ class ClinicEngine:
         self._reset(max(16, len(records) * 2))
         waiting, completed = [], []
         for rec in records:
+            rec.patient_id = self._normalize_patient_id(rec.patient_id) # code mới thêm vào dòng này, tự tìm hiểu
             if self.patient_table.contains(rec.patient_id):
                 continue
             self._check_level(rec.triage_level)
