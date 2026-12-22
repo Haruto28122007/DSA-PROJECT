@@ -66,35 +66,52 @@ class ClinicEngine:
         self._rebuild_history(completed)
 
     def add_patient(
-        self, patient_id: str, full_name: str, triage_level: int,
-        arrival_timestamp: Optional[int] = None, doctor_id: str = "DOC_GENERAL",
-        diagnosis_notes: str = "",
+        self,
+        patient_id: str,
+        full_name: str,
+        triage_level: int,
+        arrival_timestamp: Optional[int] = None,
+        doctor_id: str = "DOC_GENERAL",
+        diagnosis_notes: str = ""
     ) -> PatientRecord:
         patient_id = self._normalize_patient_id(patient_id)
-        if not patient_id or not isinstance(full_name, str) or not full_name.strip():
-            raise ValueError("Mã và họ tên bệnh nhân không được để trống.")
+        if not patient_id:
+            raise ValueError("Mã bệnh nhân không được để trống.")
+        if not isinstance(full_name, str):
+            raise ValueError("Họ tên phải là chuỗi ký tự.")
+        full_name = full_name.strip()
+        if not full_name:
+            raise ValueError("Họ tên bệnh nhân không được để trống.")
         self._check_level(triage_level)
         if self.patient_table.contains(patient_id):
-            raise ValueError(f"Trùng mã bệnh nhân: {patient_id}")
+            raise ValueError("Trùng mã bệnh nhân: " + patient_id)
         if arrival_timestamp is None:
             arrival_timestamp = int(time.time() * 1000)
         if type(arrival_timestamp) is not int:
             raise ValueError("Thời điểm đến phải là số nguyên.")
-        rec = PatientRecord(
-            patient_id=patient_id, full_name=full_name.strip(),
-            triage_level=triage_level, arrival_timestamp=arrival_timestamp,
-            doctor_id=doctor_id, status="WAITING",
-            diagnosis_notes=diagnosis_notes, version=1,
+
+        patient = PatientRecord(
+            patient_id=patient_id,
+            full_name=full_name,
+            triage_level=triage_level,
+            arrival_timestamp=arrival_timestamp,
+            doctor_id=doctor_id,
+            status="WAITING",
+            diagnosis_notes=diagnosis_notes,
+            version=1
         )
-        self._index_record(rec)
-        self.triage_heap.push(self._entry(rec))
-        return rec
+        self._index_record(patient)
+        entry = self._entry(patient)
+        self.triage_heap.push(entry)
+        return patient
 
-    # MC1
+    # MC1 Tìm kiếm bệnh nhân theo mã bằng bảng băm
     def get_patient(self, patient_id: str) -> Optional[PatientRecord]:
-        key = self._normalize_patient_id(patient_id)
-        return self.patient_table.get(key) if key else None
-
+        patient_id = self._normalize_patient_id(patient_id)
+        if not patient_id:
+            return None
+        patient = self.patient_table.get(patient_id)
+        return patient
     # MC2 và REQ-3 dùng chung điều kiện loại bản ghi cũ.
     def _valid_record(self, entry):
         if entry is None:
