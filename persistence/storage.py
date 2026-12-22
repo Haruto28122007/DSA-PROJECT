@@ -28,6 +28,18 @@ class FilePersistence:
     def __init__(self, filepath: str = "data/clinic_records.json"):
         self.filepath = os.fspath(filepath)
 
+    @staticmethod
+    def _check_ids(records):
+        seen = set()
+        for record in records:
+            if record.patient_id in seen:
+                raise ValueError(
+                    f"Trùng mã bệnh nhân {record.patient_id} sau khi chuyển sang chữ hoa. "
+                    "Hãy sao lưu và kiểm tra các hồ sơ trùng trong tệp trước khi nạp."
+                )
+            seen.add(record.patient_id)
+        return records
+
     def load_all(self) -> list:
 
         if not os.path.exists(self.filepath):
@@ -57,7 +69,7 @@ class FilePersistence:
                         raise ValueError(
                             f"Lỗi định dạng CSV tại dòng {line_no}: {exc}"
                         ) from exc
-            return records
+            return self._check_ids(records)
 
         with open(self.filepath, mode="r", encoding="utf-8") as f:
             raw_text = f.read().strip()
@@ -78,7 +90,7 @@ class FilePersistence:
                 records.append(PatientRecord.from_dict(item))
             except (TypeError, ValueError, KeyError) as exc:
                 raise ValueError(f"Bản ghi JSON thứ {index} không hợp lệ: {exc}") from exc
-        return records
+        return self._check_ids(records)
 
     def save_all(self, records: list) -> None:
  
