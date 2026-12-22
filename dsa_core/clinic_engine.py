@@ -211,7 +211,6 @@ class ClinicEngine:
     # ---------------- Phương pháp Naive đối chứng Benchmark (D5) ---
     @staticmethod
     def naive_find_by_id(records_list: list, patient_id: str):
-        """Quét tuyến tính O(N) để tìm theo ID (dùng đối chứng MC1)."""
         # [MÃ IN HOA] Đối chứng MC1 cũng chuẩn hóa truy vấn, chỉ một lần trước vòng lặp.
         patient_id = normalize_patient_id(patient_id)
         for rec in records_list:
