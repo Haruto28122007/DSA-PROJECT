@@ -1,13 +1,13 @@
 from dsa_core.models import normalize_patient_id
 
 
-# [D9 | Ân] Tách phần chạy thử đọc JSON khỏi bảng băm. CLI đảm nhiệm tra cứu.
+
 class CustomHashTable:
     LOAD_FACTOR_THRESHOLD = 0.75
     def __init__(self, initial_capacity=16):
         self._capacity = max(4, initial_capacity)
         self._size = 0
-        self._keys = []  # [D9 | Ân] Giữ thứ tự tiếp nhận khi lưu hồ sơ.
+        self._keys = []  
         self._buckets = [[] for _ in range(self._capacity)]
 
     def _hash(self, key):
@@ -24,7 +24,7 @@ class CustomHashTable:
             for key, value in bucket:
                 self._buckets[self._hash(key)].append((key, value))
 
-    # [MÃ IN HOA] Chuẩn hóa trước khi băm để bn01 và BN01 vào cùng một bucket.
+
     def put(self, key, value):
         key = normalize_patient_id(key)
         if not key:
@@ -42,7 +42,7 @@ class CustomHashTable:
         self._keys.append(key)
         self._size += 1
 
-    # [MÃ IN HOA] Dùng cùng quy tắc với put và contains khi tra cứu.
+
     def get(self, key):
         key = normalize_patient_id(key)
         for stored_key, value in self._buckets[self._hash(key)]:
@@ -50,7 +50,7 @@ class CustomHashTable:
                 return value
         return None
 
-    # [D9 | Ân] Bổ sung contains, values và __len__ cho engine và thao tác lưu.
+
     def contains(self, key):
         key = normalize_patient_id(key)
         return any(stored == key for stored, _ in self._buckets[self._hash(key)])
