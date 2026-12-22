@@ -11,6 +11,7 @@ from dsa_core.min_heap import CustomMinHeap, HeapEntry
 from persistence.storage import FilePersistence
 
 
+# [D9 | Dũng, kiểm thử chung] Bổ sung các ca hồi quy cho cả nhóm.
 class Regression(unittest.TestCase):
     def test_hash_collision_resize(self):
         table = CustomHashTable(4)
@@ -18,11 +19,15 @@ class Regression(unittest.TestCase):
         keys = ["A", "E"] + [str(i) for i in range(250)]
         for key in keys:
             table.put(key, key)
-        table.put(" A ", "new")
+        # [MÃ IN HOA | Ân] Cập nhật đúng khóa sau khi resize, không tăng số khóa.
+        table.put(" a ", "new")
+        self.assertTrue(table.contains(" a "))
+        self.assertEqual(table.get("a"), "new")
         self.assertEqual(table.get("E"), "E")
         self.assertEqual(table.values(), ["new"] + keys[1:])
         self.assertEqual(len(table), len(keys))
 
+    # [D9 | Dũng] Kiểm tra heap rỗng, một mục và thứ tự khi có nhiều mục.
     def test_heap_empty_single(self):
         h = CustomMinHeap()
         self.assertIsNone(h.peek())
@@ -67,6 +72,7 @@ class Regression(unittest.TestCase):
         self.assertEqual(len(engine.search_by_name_prefix("ng", 5)), 5)
         self.assertEqual(engine.search_by_name_prefix("Nguyen"), [])
 
+    # [D9 | Dũng, Thanh] So hàng chờ sau các lượt cập nhật và hủy với cách quét.
     def test_mixed_queue_against_reference(self):
         rng = random.Random(15)
         e = ClinicEngine()
