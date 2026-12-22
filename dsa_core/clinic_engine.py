@@ -182,7 +182,7 @@ class ClinicEngine:
         return self.history_buffer.get_recent(k)
 
    #REQ-5
-    def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list
+    def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list:
         if limit is None:
             limit = len(self.patient_table)
         matched_ids = self.name_trie.search_prefix(prefix, limit=limit)
