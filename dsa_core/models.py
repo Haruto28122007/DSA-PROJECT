@@ -1,4 +1,3 @@
-"""Mô hình chung theo các trường CSV của FilePersistence."""
 from dataclasses import asdict, dataclass
 
 VALID_STATUSES = ("WAITING", "IN_EXAMINATION", "COMPLETED", "CANCELLED")
