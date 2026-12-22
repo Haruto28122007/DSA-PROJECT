@@ -9,28 +9,44 @@ from persistence.storage import FilePersistence
 from generate_data import filename, SIZES, SEED
 
 ROUNDS, COUNT = 5, 50
+# Đo hiệu năng MC1 và MC2, so sánh với phương pháp quét tuần tự
+# MC1: Tìm kiếm bệnh nhân theo mã bằng Hash Table
+# MC2: Gọi bệnh nhân tiếp theo bằng Min Heap
 
-
+# Hàm đo thời gian thực hiện trung bình của một truy vấn
 def measure(fn, queries):
     start = perf_counter_ns()
     answers = [fn(q) for q in queries]
     elapsed = perf_counter_ns() - start
+    # Tính thời gian trung bình và chuyển từ ns sang µs
+    # Trả về danh sách mã bệnh nhân để đối chiếu kết quả
     return elapsed / len(queries) / 1000, [a.patient_id if a else None for a in answers]
 
-
+# Thực hiện một vòng benchmark với n hồ sơ, r là số thứ tự vòng đo
 def trial(n, r):
     store = FilePersistence(filename(n))
+    
+    # Đọc hai bộ dữ liệu độc lập để tránh ảnh hưởng lẫn nhau
+    # khi thay đổi trạng thái bệnh nhân trong MC2
     records = store.load_all()
     scan = store.load_all()
+    
+     # Khởi tạo hệ thống và nạp dữ liệu vào RAM trước khi đo
     engine = ClinicEngine()
     engine.bulk_load(records)
     if len(records) != n or engine.stats()["waiting_patients"] != n:
         raise ValueError("Hãy chạy generate_data.py trước.")
     rng = Random(SEED + r)
+    
+    # Chọn ngẫu nhiên 80% mã bệnh nhân có tồn tại (40 mã)
     ids = [item.patient_id for item in rng.sample(records, COUNT*4//5)]
+
+    # Bổ sung 20% truy vấn với mã không tồn tại (10 lần)
     ids += ["XX000000"] * (COUNT - len(ids))
     rng.shuffle(ids)
-
+    
+    # Phương pháp quét tuần tự dùng để đối chứng với MC2
+    # Dấu _ biểu thị tham số không cần sử dụng
     def linear_call(_):
         best = engine.naive_find_next_waiting(scan)
         if best:
@@ -47,6 +63,8 @@ def trial(n, r):
         else:
             b, y = measure(slow, queries)
             a, x = measure(fast, queries)
+        # Kiểm tra kết quả của hai phương pháp có giống nhau không
+        # Riêng MC2 phải gọi đủ 50 bệnh nhân và không được trùng mã
         if x != y or (task == "MC2" and (None in x or len(set(x)) != COUNT)):
             raise RuntimeError(f"Sai đối chứng {task}, n={n}, vòng {r}")
         yield [n, task, r, COUNT, a, b, "PASS"]
