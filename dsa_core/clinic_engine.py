@@ -54,7 +54,7 @@ class ClinicEngine:
         waiting, completed = [], []
         for rec in records:
             rec.patient_id = self._normalize_patient_id(rec.patient_id) # code mới thêm vào dòng này, tự tìm hiểu
-            if self.patient_table.contains(rec.patient_id):
+            if not rec.patient_id or self.patient_table.contains(rec.patient_id):
                 continue
             self._check_level(rec.triage_level)
             self._index_record(rec)
