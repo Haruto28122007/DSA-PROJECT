@@ -1,88 +1,62 @@
 from dsa_core.models import normalize_patient_id
+
+
+# [D9 | Ân] Tách phần chạy thử đọc JSON khỏi bảng băm. CLI đảm nhiệm tra cứu.
 class CustomHashTable:
     LOAD_FACTOR_THRESHOLD = 0.75
     def __init__(self, initial_capacity=16):
-        if initial_capacity < 4:
-            initial_capacity = 4
-        self._capacity = initial_capacity  
-        self._size = 0                    
-        self._keys = []                   
-        self._buckets = []                
-
-        for i in range(self._capacity):
-            self._buckets.append([])
+        self._capacity = max(4, initial_capacity)
+        self._size = 0
+        self._keys = []  # [D9 | Ân] Giữ thứ tự tiếp nhận khi lưu hồ sơ.
+        self._buckets = [[] for _ in range(self._capacity)]
 
     def _hash(self, key):
-        hash_value = 0
-
-        for character in key:
-            hash_value = (hash_value * 31 + ord(character)) % self._capacity
-
-        return hash_value
+        h = 0
+        for ch in key:
+            h = (h * 31 + ord(ch)) % self._capacity
+        return h
 
     def _resize(self):
         old_buckets = self._buckets
-
-        self._capacity = self._capacity * 2
-
-        self._buckets = []
-
-        for i in range(self._capacity):
-            self._buckets.append([])
-
+        self._capacity *= 2
+        self._buckets = [[] for _ in range(self._capacity)]
         for bucket in old_buckets:
             for key, value in bucket:
-                index = self._hash(key)
-                self._buckets[index].append((key, value))
+                self._buckets[self._hash(key)].append((key, value))
 
+    # [MÃ IN HOA] Chuẩn hóa trước khi băm để bn01 và BN01 vào cùng một bucket.
     def put(self, key, value):
         key = normalize_patient_id(key)
-
         if not key:
             raise ValueError("Mã bệnh nhân không được để trống.")
-
-        index = self._hash(key)
-        bucket = self._buckets[index]
-
-        for i in range(len(bucket)):
-            stored_key = bucket[i][0]
-
+        bucket = self._buckets[self._hash(key)]
+        for i, (stored_key, _) in enumerate(bucket):
             if stored_key == key:
                 bucket[i] = (key, value)
                 return
 
-        load_factor = (self._size + 1) / self._capacity
-
-        if load_factor > self.LOAD_FACTOR_THRESHOLD:
+        if (self._size + 1) / self._capacity > self.LOAD_FACTOR_THRESHOLD:
             self._resize()
-            index = self._hash(key)
-        self._buckets[index].append((key, value))
+
+        self._buckets[self._hash(key)].append((key, value))
         self._keys.append(key)
         self._size += 1
 
+    # [MÃ IN HOA] Dùng cùng quy tắc với put và contains khi tra cứu.
     def get(self, key):
         key = normalize_patient_id(key)
-        index = self._hash(key)
-        bucket = self._buckets[index]
-        for stored_key, value in bucket:
+        for stored_key, value in self._buckets[self._hash(key)]:
             if stored_key == key:
                 return value
         return None
 
+    # [D9 | Ân] Bổ sung contains, values và __len__ cho engine và thao tác lưu.
     def contains(self, key):
         key = normalize_patient_id(key)
-        index = self._hash(key)
-        bucket = self._buckets[index]
-        if stored_key == key:
-            return True
-        return False
+        return any(stored == key for stored, _ in self._buckets[self._hash(key)])
 
     def values(self):
-        patient_list = []
-        for key in self._keys:
-            patient = self.get(key)
-            patient_list.append(patient)
-        return patient_list
+        return [self.get(key) for key in self._keys]
 
     def __len__(self):
         return self._size
@@ -90,5 +64,4 @@ class CustomHashTable:
     def get_patient(self, patient_id):
         if not patient_id:
             return None
-        patient = self.get(patient_id)
-        return patient
+        return self.get(patient_id)
