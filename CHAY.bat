@@ -1,55 +1,76 @@
 @echo off
-setlocal
-cd /d "%~dp0"
-set "PYTHONUTF8=1"
-set "PY=python"
-where py >nul 2>&1 && set "PY=py -3"
-%PY% -c "import sys; sys.exit(sys.version_info < (3,10))" >nul 2>&1
+setlocal EnableExtensions DisableDelayedExpansion
+if /i "%~1"=="--menu" goto init
+rem Giu cua so cha de doc loi neu menu con dung bat thuong.
+"%ComSpec%" /d /c ""%~f0" --menu"
 if errorlevel 1 (
- echo Can cai Python 3.10 tro len.
+ echo Menu da dung bat thuong. Hay chup lai thong bao loi phia tren.
  pause
- exit /b 1
 )
+exit /b 0
 
-rem [D9] Nhom truong - Lap lai menu sau moi chuc nang. Phim 0 de thoat.
+:init
+cd /d "%~dp0" || exit /b 1
+set "PYTHONUTF8=1"
+set "PY=py -3"
+%PY% -c "import sys; sys.exit(sys.version_info < (3,10))" >nul 2>&1
+if not errorlevel 1 goto menu
+set "PY=python"
+%PY% -c "import sys; sys.exit(sys.version_info < (3,10))" >nul 2>&1
+if not errorlevel 1 goto menu
+echo Khong tim thay Python 3.10 tro len.
+exit /b 1
+
 :menu
-cls
+echo.
 echo ===== PHONG KHAM - NHOM 09 =====
 echo 1. Web - http://127.0.0.1:8080/
 echo 2. Giao dien dong lenh
 echo 3. Kiem thu
-echo 4. Benchmark - ghi lai CSV trong evidence
+echo 4. Chay benchmark ngay - tu sao luu ket qua cu
 echo 0. Thoat
 choice /c 12340 /m "Chon"
-set "MODE=%errorlevel%"
-if "%MODE%"=="5" exit /b 0
-if "%MODE%"=="1" goto web
-if "%MODE%"=="2" goto cli
-if "%MODE%"=="3" goto tests
-if "%MODE%"=="4" goto benchmark
-exit /b 1
-
-rem [D9] Chay Web o cua so rieng va doi den khi dung may chu.
-:web
-echo Bam Luu JSON tren web, sau do nhan Ctrl+C trong cua so may chu de ve menu.
-start "" /b powershell -NoProfile -Command "Start-Sleep 2; Start-Process 'http://127.0.0.1:8080/'"
-start "May chu web - Ctrl+C de quay lai menu" /wait %PY% -m presentation.web_visualizer
+if errorlevel 6 exit /b 1
+if errorlevel 5 exit /b 0
+if errorlevel 4 goto do4
+if errorlevel 3 goto do3
+if errorlevel 2 goto do2
+if errorlevel 1 goto do1
 goto menu
 
-:cli
-%PY% -m presentation.cli_app
-goto menu
+:do4
+echo Dang chuan bi benchmark...
+if not exist "benchmark.py" (
+ echo Khong tim thay benchmark.py. Hay giai nen va dat CHAY.bat cung thu muc voi benchmark.py.
+ goto result
+)
+%PY% -c "from pathlib import Path; import shutil,tempfile; root=Path('evidence'); root.mkdir(exist_ok=True); files=[root/n for n in ('raw.csv','summary.csv','environment.txt') if (root/n).is_file()]; dst=Path(tempfile.mkdtemp(prefix='backup_',dir=root)) if files else None; [shutil.copy2(p,dst) for p in files]; print('Sao luu:',dst) if files else None"
+if errorlevel 1 (
+ echo Khong sao luu duoc. Hay dong Excel va kiem tra quyen ghi.
+ goto result
+)
+echo Dang do 10.000 va 100.000 ho so. Co the mat vai phut, vui long doi.
+%PY% -u benchmark.py
+if errorlevel 1 (
+ echo Benchmark gap loi. Hay chup lai cac dong loi ben tren.
+) else (
+ echo Da chay xong benchmark. Xem thu muc evidence.
+)
+goto result
 
-:tests
+:do3
 %PY% -m unittest discover -s tests -v
 goto result
 
-rem [D9] Xac nhan truoc khi ghi de minh chung.
-:benchmark
-echo Dong cac file CSV trong Excel truoc khi do. Ket qua cu se bi ghi de.
-choice /c YN /m "Chay benchmark? Y = chay, N = quay lai"
-if not "%errorlevel%"=="1" goto menu
-%PY% benchmark.py
+:do2
+%PY% -m presentation.cli_app
+goto result
+
+:do1
+echo Luu JSON roi nhan Ctrl+C trong cua so may chu de dung web.
+start "" /b powershell -NoProfile -Command "Start-Sleep 2; Start-Process 'http://127.0.0.1:8080/'"
+start "May chu web" /wait %PY% -m presentation.web_visualizer
+goto result
 
 :result
 echo.
