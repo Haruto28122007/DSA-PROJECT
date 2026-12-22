@@ -150,7 +150,12 @@ class ClinicEngine:
         if rec.triage_level != new_triage_level:
             rec.triage_level = new_triage_level
             rec.version += 1
-            self.triage_heap.push(self._entry(rec))
+
+            # Tạo bản ghi mới, giữ nguyên thời điểm và thứ tự tiếp nhận
+            new_entry = self._entry(rec)
+            # Đưa bản ghi mới vào Heap, bản ghi cũ sẽ được bỏ qua khi gọi khám
+            self.triage_heap.push(new_entry)
+          
             self._compact_if_needed()
         return True
 
