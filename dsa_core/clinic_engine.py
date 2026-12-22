@@ -1,4 +1,3 @@
-"""Điều phối các thao tác trên hồ sơ trong RAM."""
 import time
 from typing import Optional
 
@@ -81,8 +80,8 @@ class ClinicEngine:
         doctor_id: str = "DOC_GENERAL",
         diagnosis_notes: str = ""
     ) -> PatientRecord:
-        patient_id = self._normalize_patient_id(patient_id)
-        if not patient_id:
+        patient_id = self._normalize_patient_id(patient_id) # Chuẩn hóa mã bệnh nhân thành chữ in hoa
+        if not patient_id: # Kiểm tra mã bệnh nhân
             raise ValueError("Mã bệnh nhân không được để trống.")
         if not isinstance(full_name, str):
             raise ValueError("Họ tên phải là chuỗi ký tự.")
@@ -92,12 +91,12 @@ class ClinicEngine:
         self._check_level(triage_level)
         if self.patient_table.contains(patient_id):
             raise ValueError("Trùng mã bệnh nhân: " + patient_id)
-        if arrival_timestamp is None:
+        if arrival_timestamp is None: # Lấy thời gian hiện tại nếu chưa nhập
             arrival_timestamp = int(time.time() * 1000)
-        if type(arrival_timestamp) is not int:
+        if type(arrival_timestamp) is not int: # Kiểm tra thời gian có phải số nguyên hay không
             raise ValueError("Thời điểm đến phải là số nguyên.")
-
-        patient = PatientRecord(
+         # Tạo hồ sơ
+        patient = PatientRecord( 
             patient_id=patient_id,
             full_name=full_name,
             triage_level=triage_level,
@@ -108,7 +107,7 @@ class ClinicEngine:
             version=1
         )
         self._index_record(patient)
-        entry = self._entry(patient)
+        entry = self._entry(patient) # Thêm vào hàng ưu tiên
         self.triage_heap.push(entry)
         return patient
 
