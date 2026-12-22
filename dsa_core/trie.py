@@ -1,4 +1,6 @@
+"""REQ-5. Mỗi nút lưu các mã có cùng tiền tố theo thứ tự chèn."""
 from unicodedata import normalize
+from dsa_core.models import normalize_patient_id
 
 
 def normalized_name(text):
@@ -20,7 +22,8 @@ class CustomTrie:
 
     def insert(self, full_name: str, patient_id: str) -> None:
         name = normalized_name(full_name)
-        pid = patient_id.strip()
+        # [MÃ IN HOA | Duy] Tránh lưu hai mã chỉ khác hoa/thường tại cùng nút.
+        pid = normalize_patient_id(patient_id)
         if not name or not pid:
             raise ValueError("Tên và mã bệnh nhân phải khác rỗng.")
         if pid in self._names:

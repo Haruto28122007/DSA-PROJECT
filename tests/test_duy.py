@@ -18,7 +18,9 @@ class TestTrie(unittest.TestCase):
     def test_shared_prefix(self):
         self.t.insert("Nguyễn Anh", "BN02")
         self.t.insert("Nguyễn An", "BN03")
+        # [MÃ IN HOA | Duy] Chèn lại với mã viết thường không làm lặp kết quả.
         self.t.insert("nguyễn AN", " BN01 ")
+        self.t.insert("Nguyễn An", " bn01 ")
         self.assertEqual(self.t.search_prefix("nguyễn an"), ["BN01", "BN02", "BN03"])
         self.assertEqual(self.t.search_prefix("nguyễn anh"), ["BN02"])
         with self.assertRaises(ValueError):
