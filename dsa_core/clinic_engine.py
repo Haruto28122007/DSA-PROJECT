@@ -1,4 +1,3 @@
-"""Điều phối các thao tác trên hồ sơ trong RAM."""
 import time
 from typing import Optional
 
@@ -19,7 +18,7 @@ class ClinicEngine:
         self.name_trie = CustomTrie()
         self.history_buffer = RecentHistoryBuffer()
         self._waiting_count = 0
-        self._arrival_order = {}  # ID -> thứ tự tiếp nhận, cố định cả khi đổi mức.
+        self._arrival_order = {} 
 
     @property
     def waiting_count(self):
@@ -51,7 +50,6 @@ class ClinicEngine:
         )
 
     def bulk_load(self, records: list) -> None:
-        """Giữ hồ sơ đầu tiên khi trùng mã. Nếu trùng giờ, ưu tiên thứ tự trong tệp."""
         self._reset(max(16, len(records) * 2))
         waiting, completed = [], []
         for rec in records:
@@ -144,7 +142,6 @@ class ClinicEngine:
             self.compact_heap()
 
     def compact_heap(self):
-        """Lọc các mục lỗi thời rồi dựng lại heap, giữ nguyên số tiếp nhận."""
         entries = [e for e in self.triage_heap.raw_entries() if self.is_valid_entry(e)]
         self.triage_heap.build_heap(entries)
 
@@ -173,7 +170,7 @@ class ClinicEngine:
         self._compact_if_needed()
         recent = self.history_buffer.get_recent(1)
         if recent and completed_timestamp < recent[0].completed_timestamp:
-            # Chỉ sắp lại khi tiếp nhận ca hoàn tất muộn hơn thứ tự thời gian.
+            # Sắp lại tiếp nhận ca.
             self._rebuild_history([r for r in self.patient_table.values()
                                    if r.status == "COMPLETED"])
         else:
@@ -183,9 +180,8 @@ class ClinicEngine:
     def get_recent_completed(self, k: int) -> list:
         return self.history_buffer.get_recent(k)
 
-    # ---------------- REQ-5: Tìm kiếm theo tiền tố họ tên ----------
-    def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list:
-        """Tìm danh sách hồ sơ bệnh nhân có họ tên bắt đầu bằng prefix."""
+   #REQ-5
+    def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list
         if limit is None:
             limit = len(self.patient_table)
         matched_ids = self.name_trie.search_prefix(prefix, limit=limit)
@@ -196,10 +192,9 @@ class ClinicEngine:
                 results.append(rec)
         return results
 
-    # ---------------- Phương pháp Naive đối chứng Benchmark (D5) ---
+    #Benchmark 
     @staticmethod
     def naive_find_by_id(records_list: list, patient_id: str):
-        """Quét tuyến tính O(N) để tìm theo ID (dùng đối chứng MC1)."""
         for rec in records_list:
             if rec.patient_id == patient_id:
                 return rec
@@ -207,7 +202,6 @@ class ClinicEngine:
 
     @staticmethod
     def naive_find_next_waiting(records_list: list):
-        """Quét tuyến tính O(N) để tìm bệnh nhân chờ ưu tiên cao nhất (dùng đối chứng MC2)."""
         best = None
         for rec in records_list:
             if rec.status == "WAITING":
