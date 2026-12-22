@@ -40,6 +40,6 @@ test_json_bad_record_index (test_regression.Regression.test_json_bad_record_inde
 test_mixed_queue_against_reference (test_regression.Regression.test_mixed_queue_against_reference) ... ok
 
 ----------------------------------------------------------------------
-Ran 40 tests in 0.769s
+Ran 40 tests in 0.745s
 
 OK
