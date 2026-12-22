@@ -12,7 +12,7 @@ class ClinicEngine:
     def __init__(self, initial_capacity: int = 16):
         self._reset(initial_capacity)
 
-    # [D9 | Thanh] Khởi tạo lại chỉ mục, bộ đếm và thứ tự tiếp nhận khi nạp dữ liệu.
+    # Tạo lại các cấu trúc dữ liệu và đặt số bệnh nhân đang chờ về 0
     def _reset(self, capacity):
         self.patient_table = CustomHashTable(initial_capacity=capacity)
         self.triage_heap = CustomMinHeap()
@@ -35,7 +35,7 @@ class ClinicEngine:
         if type(level) is not int or not 1 <= level <= 5:
             raise ValueError("Mức ưu tiên phải là số nguyên từ 1 đến 5.")
 
-    # [D9 | Thanh] Đồng bộ bảng băm, Trie, số thứ tự và bộ đếm chờ.
+    # Lưu hồ sơ vào bảng băm và Trie, ghi nhận thứ tự tiếp nhận của bệnh nhân
     def _index_record(self, rec):
         self.patient_table.put(rec.patient_id, rec)
         self.name_trie.insert(rec.full_name, rec.patient_id)
@@ -43,7 +43,7 @@ class ClinicEngine:
         if rec.status == "WAITING":
             self._waiting_count += 1
 
-    # [D9 | Thanh, Dũng] Dùng lại số tiếp nhận gốc khi đổi mức ưu tiên.
+    # Tạo bản ghi cho Heap và giữ nguyên thứ tự tiếp nhận ban đầu
     def _entry(self, rec):
         return HeapEntry(
             triage_level=rec.triage_level,
@@ -53,7 +53,7 @@ class ClinicEngine:
             version=rec.version,
         )
 
-    # [D9 | Thanh] Nạp lại từ đầu, bỏ mã lặp, dựng heap và lịch sử theo trạng thái.
+    # Nạp lại dữ liệu, bỏ qua mã trùng và phân loại bệnh nhân theo trạng thái
     def bulk_load(self, records: list) -> None:
         """Giữ hồ sơ đầu tiên khi trùng mã. Nếu trùng giờ, ưu tiên thứ tự trong tệp."""
         self._reset(max(16, len(records) * 2))
@@ -181,7 +181,7 @@ class ClinicEngine:
         self.triage_heap.build_heap(entries)
 
     # REQ-4
-    # [D9 | Thanh, Hải] Khôi phục đúng thứ tự khi nạp tệp hoặc nhập thời điểm ngược.
+    # Sắp xếp các ca khám theo thời điểm hoàn tất trước khi lưu vào lịch sử
     def _rebuild_history(self, records):
         self.history_buffer = RecentHistoryBuffer()
         for rec in sorted(records, key=lambda r: r.completed_timestamp):
@@ -230,7 +230,7 @@ class ClinicEngine:
                 results.append(rec)
         return results
 
-    # ---------------- Phương pháp Naive đối chứng Benchmark (D5) ---
+    # ---------------- Phương pháp Naive đối chứng Benchmark (D5) -----
     @staticmethod
     def naive_find_by_id(records_list: list, patient_id: str):
         # [MÃ IN HOA] Đối chứng MC1 cũng chuẩn hóa truy vấn, chỉ một lần trước vòng lặp.
