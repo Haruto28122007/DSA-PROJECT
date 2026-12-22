@@ -1,4 +1,3 @@
-"""D5. Đo theo lô, so sánh từng kết quả bên ngoài vùng đo."""
 import csv
 import platform
 from pathlib import Path
