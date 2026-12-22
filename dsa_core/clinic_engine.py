@@ -120,7 +120,7 @@ class ClinicEngine:
         patient = self.patient_table.get(patient_id)
         return patient
     # MC2 và REQ-3 dùng chung điều kiện loại bản ghi cũ.
-    # [D9 | Thanh, Dũng] Bỏ các mục có trạng thái hoặc phiên bản đã cũ.
+    #Kiểm tra bản ghi trong Heap còn hợp lệ không
     def _valid_record(self, entry):
         if entry is None:
             return None
@@ -141,7 +141,7 @@ class ClinicEngine:
                 return rec
         return None
 
-    # [D9 | Thanh] Chỉ thêm mục heap khi mức thực sự thay đổi.
+    #Thay đổi mức độ ưu tiên của bệnh nhân đang chờ
     def update_triage(self, patient_id, new_triage_level):
         self._check_level(new_triage_level)
         rec = self.get_patient(patient_id)
@@ -154,7 +154,7 @@ class ClinicEngine:
             self._compact_if_needed()
         return True
 
-    # [D9 | Thanh] Chỉ giảm bộ đếm một lần cho ca còn chờ.
+    #Hủy lượt chờ nhưng vẫn giữ hồ sơ bệnh nhân
     def cancel_patient(self, patient_id):
         rec = self.get_patient(patient_id)
         if rec is None or rec.status != "WAITING":
@@ -165,10 +165,11 @@ class ClinicEngine:
         self._compact_if_needed()
         return True
 
-    # [D9 | Thanh] Dọn heap khi số mục cũ tích lũy nhiều.
     def _compact_if_needed(self):
+        # Dọn Heap khi số phần tử vượt quá 3 lần số người đang chờ
         if len(self.triage_heap) > max(32, self._waiting_count * 3):
             self.compact_heap()
+        
 
     def compact_heap(self):
         """Lọc các mục lỗi thời rồi dựng lại heap, giữ nguyên số tiếp nhận."""
