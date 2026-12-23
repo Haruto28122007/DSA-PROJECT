@@ -81,12 +81,14 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(e.stats()["waiting_patients"], 0)
         self.assertEqual(len(e.search_by_name_prefix("an")), 3)
 
+    
     def test_tie(self):
         e = ClinicEngine()
         for pid, ts in [("A", 2), ("B", 1), ("C", 1)]:
             e.add_patient(pid, "An", 2, ts)
         self.assertEqual([e.call_next_patient().patient_id for _ in range(3)], list("BCA"))
 
+    
     def test_compact(self):
         e = ClinicEngine()
         e.add_patient("A", "An", 2)
@@ -96,5 +98,6 @@ class TestIntegration(unittest.TestCase):
         self.assertEqual(e.call_next_patient().triage_level, 5)
         self.assertIsNone(e.call_next_patient())
 
+    
     def test_seed(self):
         self.assertEqual(generate(10), generate(20)[:10])
