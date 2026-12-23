@@ -1,4 +1,3 @@
-"""REQ-5. Mỗi nút lưu các mã có cùng tiền tố theo thứ tự chèn."""
 from unicodedata import normalize
 from dsa_core.models import normalize_patient_id
 
@@ -20,6 +19,7 @@ class CustomTrie:
         self.root = TrieNode()
         self._names = {}
 
+    
     def insert(self, full_name: str, patient_id: str) -> None:
         name = normalized_name(full_name)
         # [MÃ IN HOA] Tránh lưu hai mã chỉ khác hoa/thường tại cùng nút.
@@ -38,6 +38,7 @@ class CustomTrie:
             node.ids.append(pid)
         self._names[pid] = name
 
+    
     def search_prefix(self, prefix: str, limit: int = 20) -> list:
         if type(limit) is not int:
             raise TypeError("Giới hạn phải là số nguyên.")
