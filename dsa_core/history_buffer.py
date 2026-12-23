@@ -10,10 +10,7 @@ class RecentHistoryBuffer:
         self._completed_records.append(record)
 
     def get_recent(self, k: int) -> list:
-        """
-        Trả về tối đa k ca khám hoàn tất gần nhất (mới nhất đứng đầu): O(min(k, N)).
-        Trả về danh sách mới để caller thay đổi không làm ảnh hưởng mảng nội bộ.
-        """
+       
         if not isinstance(k, int) or isinstance(k, bool):
             raise TypeError("Tham số k phải là số nguyên (int).")
         if k <= 0 or not self._completed_records:
