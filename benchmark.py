@@ -8,6 +8,7 @@ from dsa_core.clinic_engine import ClinicEngine
 from persistence.storage import FilePersistence
 from generate_data import filename, SIZES, SEED
 
+
 ROUNDS, COUNT = 5, 50
 # Đo hiệu năng MC1 và MC2, so sánh với phương pháp quét tuần tự
 # MC1: Tìm kiếm bệnh nhân theo mã bằng Hash Table
@@ -96,3 +97,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
