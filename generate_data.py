@@ -27,3 +27,4 @@ if __name__ == "__main__":
     for size in SIZES:
         FilePersistence(filename(size)).save_all(generate(size))
         print(filename(size), size)
+
