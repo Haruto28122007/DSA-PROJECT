@@ -27,7 +27,6 @@ class ClinicEngine:
 
     @staticmethod
     def _normalize_patient_id(patient_id):
-        # [MÃ IN HOA] Thêm, tra cứu, đổi mức, hủy và hoàn tất dùng chung một mã.
         return normalize_patient_id(patient_id)
 
     @staticmethod
@@ -118,7 +117,7 @@ class ClinicEngine:
             return None
         patient = self.patient_table.get(patient_id)
         return patient
-    # MC2 và REQ-3 dùng chung điều kiện loại bản ghi cũ.
+    # MC2 và REQ-3
     #Kiểm tra bản ghi trong Heap còn hợp lệ không
     def _valid_record(self, entry):
         if entry is None:
@@ -216,8 +215,8 @@ class ClinicEngine:
     def get_recent_completed(self, k: int) -> list:
         return self.history_buffer.get_recent(k)
 
-    # ---------------- REQ-5: Tìm kiếm theo tiền tố họ tên ----------
-    # [D9 | Duy, Hải] Khi không truyền limit, trả đủ kết quả cho Web và CLI.
+    # REQ-5: Tìm kiếm theo tiền tố họ tên
+    # Khi không truyền limit, trả đủ kết quả cho Web và CLI.
     def search_by_name_prefix(self, prefix: str, limit: Optional[int] = None) -> list:
         """Tìm danh sách hồ sơ bệnh nhân có họ tên bắt đầu bằng prefix."""
         if limit is None:
@@ -230,10 +229,10 @@ class ClinicEngine:
                 results.append(rec)
         return results
 
-    # ---------------- Phương pháp Naive đối chứng Benchmark (D5) -----
+    # Phương pháp Naive đối chứng Benchmark (D5)
     @staticmethod
     def naive_find_by_id(records_list: list, patient_id: str):
-        # [MÃ IN HOA] Đối chứng MC1 cũng chuẩn hóa truy vấn, chỉ một lần trước vòng lặp.
+        # Đối chứng MC1 cũng chuẩn hóa truy vấn, chỉ một lần trước vòng lặp.
         patient_id = normalize_patient_id(patient_id)
         for rec in records_list:
             if rec.patient_id == patient_id:
